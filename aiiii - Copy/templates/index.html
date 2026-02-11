@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Classifier</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(45deg, #0a0e27, #0d1b2a, #1b263b);
+            min-height: 100vh;
+            padding: 3rem 0;
+            background-image: linear-gradient(rgb(6, 233, 233) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 255, 0.51) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .card {
+            background: rgba(10,14,39,.95);
+            border: 2px solid #00d9ff;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,217,255,.4);
+        }
+        .header {
+            background: linear-gradient(135deg, #0a0e27, #1b263b);
+            padding: 2rem;
+            border-radius: 13px 13px 0 0;
+            text-align: center;
+            border-bottom: 2px solid #00d9ff;
+        }
+        .header h1 {
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        .header p {
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: .5rem 0 0;
+        }
+        textarea {
+            background: rgba(0,149,255,.05);
+            border: 2px solid #00d9ff;
+            border-radius: 10px;
+            color: #00ffff;
+            padding: 1rem;
+        }
+        textarea:focus {
+            background: rgba(0,149,255,.1);
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0,255,255,.3);
+            outline: none;
+        }
+        textarea::placeholder { color: rgba(0,217,255,.4); }
+        .btn-analyze {
+            background: linear-gradient(135deg, #00d9ff, #0095ff);
+            border: 2px solid #00ffff;
+            padding: 1rem;
+            border-radius: 10px;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(0,217,255,.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: .3s;
+        }
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0,255,255,.7);
+        }
+        .result {
+            display: none;
+            background: rgba(0,149,255,.15);
+            border: 2px solid #00d9ff;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 0 30px rgba(0,217,255,.3);
+        }
+        .label {
+            color: #00d9ff;
+            font-size: .8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .value {
+            color: #00ffff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px #00ffff;
+            margin-top: .5rem;
+        }
+        .meta {
+            color: #00d9ff;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0,217,255,.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="header">
+                        <h1>🤖 AI NEWS CLASSIFIER</h1>
+                        <p>Prediksi Data</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <textarea class="form-control mb-3" id="input" rows="5" 
+                                  placeholder="Masukkan teks berita..." autofocus></textarea>
+                        <button class="btn-analyze w-100" onclick="analyze()">Analisa Sekarang</button>
+                        <div class="result" id="result">
+                            <div class="row">
+                                <div class="col-6">
+                                    <span class="label">Kategori</span>
+                                    <div class="value" id="category">-</div>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span class="label">Akurasi</span>
+                                    <div class="value" id="accuracy">-</div>
+                                </div>
+                            </div>
+                            <div class="meta">
+                                <span id="method"></span> • <span id="speed"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function analyze() {
+            let text = $('#input').val().trim();
+            if (!text) return alert('Masukkan teks!');
+            $('.btn-analyze').text('Menganalisa...').prop('disabled', true);
+            $.post('/run', { q: text }, function(data) {
+                $('#category').text(data.prediksi);
+                $('#accuracy').text(data.akurasi);
+                $('#method').text(data.metode);
+                $('#speed').text(data.kecepatan);
+                $('#result').fadeIn();
+            }).always(function() {
+                $('.btn-analyze').text('Analisa Sekarang').prop('disabled', false);
+            });
+        }
+        $('#input').keypress(function(e) {
+            if (e.ctrlKey && e.which === 13) analyze();
+        });
+    </script>
+</body>
+</html>
