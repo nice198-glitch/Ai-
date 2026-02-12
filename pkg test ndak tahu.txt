@@ -1,0 +1,14 @@
+# Package utama untuk data dan machine learning
+pip install pandas scikit-learn
+
+# Opsional tapi disarankan untuk teks preprocessing yang lebih baik
+pip install nltk
+
+
+pip install flask
+pip install pandas
+pip install scikit-learn
+
+python -m pip install flask
+python -m pip install pandas
+python -m pip install scikit-learn

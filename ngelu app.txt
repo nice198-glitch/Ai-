@@ -1,0 +1,67 @@
+from flask import Flask, render_template, request
+import pandas as pd
+import numpy as np  # Pastikan ini ada!
+import time
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+app = Flask(__name__)
+
+data = pd.read_csv("dataset_berita.csv")
+possible_text_cols = ['isi_berita', 'teks', 'content', 'isi', 'artikel', 'body', 'text']
+text_col = next((c for c in possible_text_cols if c in data.columns), None)
+if text_col is None:
+    raise KeyError("Kolom teks tidak ditemukan")
+
+X = data[text_col].str.lower()
+y = data['kategori']
+
+X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42)
+
+vectorizer = TfidfVectorizer(stop_words='english', max_features=5000)
+X_train_tfidf = vectorizer.fit_transform(X_train)
+
+model = MultinomialNB()
+model.fit(X_train_tfidf, y_train)
+
+def prediksi_berita(teks):
+    teks = teks.lower().strip()
+    teks_tfidf = vectorizer.transform([teks])
+
+    start = time.time()
+    probabilities = model.predict_proba(teks_tfidf)[0]
+    max_proba = probabilities.max()
+    prediksi = model.classes_[probabilities.argmax()]
+    elapsed = (time.time() - start) * 1000
+    elapsed = max(elapsed, 0.01)
+    THRESHOLD = 0.30  # lebih ramah untuk kalimat valid
+       
+    if max_proba < THRESHOLD:
+        return (
+            "Kalimat yang Anda masukkan tidak sesuai dengan konteks berita.",
+            0,
+            False
+        )
+
+    return prediksi, round(elapsed, 2), True
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    kategori = None
+    waktu = None
+    valid = False
+
+    if request.method == "POST":
+        teks = request.form["berita"]
+        kategori, waktu, valid = prediksi_berita(teks)
+
+    return render_template(
+        "index.html",
+        kategori=kategori,
+        waktu=waktu,
+        valid=valid
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)

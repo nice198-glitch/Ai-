@@ -1,0 +1,16 @@
+.info {
+    margin-top: 15px;
+    padding: 15px;
+    background-color: #f1f1f1;
+    border-radius: 10px;
+    color: #333;
+    
+}
+.result.success {
+    background-color: #e6ffed;
+    color: #065f46;
+}
+.result.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
